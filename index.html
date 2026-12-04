@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="mEudI-KozhERyBUKjuwlWR8CKtN9yN3Cm6LBlyINedY" />
   <title>Infinite Audio Labs — Free Online Audio Reverb, Speed, Pitch &amp; Mastering Studio</title>
-  <meta name="description" content="Infinite Audio Labs by Narwal Software Solutions: free browser-based studio for 3D Dattorro reverb, phase-locked speed &amp; pitch shifting, bass boost, live spectrum metering, and 16-bit TPDF WAV export." />
+  <meta name="description" content="Infinite Audio Labs by Narwal Software Solutions: free browser-based studio for 3D Dattorro reverb, phase-locked speed &amp; pitch shifting, velvet sub-bass, beat/vocal control, HF harshness smoothing, live spectrum metering, and 16-bit TPDF WAV export." />
   <meta name="keywords" content="Infinite Audio Labs, online reverb, slowed and reverb maker, audio speed changer, pitch shifter online, bass boost audio, Web Audio API studio, studio WAV export, Narwal Software Solutions" />
   <meta name="author" content="Narwal Software Solutions" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -16,7 +16,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Infinite Audio Labs" />
   <meta property="og:title" content="Infinite Audio Labs — Online Audio Reverb, Speed, Pitch &amp; Mastering Studio" />
-  <meta property="og:description" content="Free client-side studio audio lab with 3D Dattorro reverb, phase-locked speed &amp; pitch control, LR4 studio bass boost, lookahead limiter, and lossless WAV export." />
+  <meta property="og:description" content="Free client-side studio audio lab with 3D Dattorro reverb, phase-locked speed &amp; pitch control, velvet sub-bass enhancement, beat/vocal intensity mixing, adaptive HF smoothness, lookahead true-peak limiter, and lossless WAV export." />
   <meta property="og:url" content="https://narwalindustries.github.io/Infinite-Audio-Labs/" />
   <meta property="og:image" content="https://narwalindustries.github.io/Infinite-Audio-Labs/assets/logo.png" />
   <meta property="og:image:alt" content="Infinite Audio Labs Logo" />
@@ -24,7 +24,7 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Infinite Audio Labs — Online Audio Reverb, Speed, Pitch &amp; Mastering Studio" />
-  <meta name="twitter:description" content="Free browser-based audio DSP studio for reverb, speed, pitch shifting, bass boost, and TPDF WAV export." />
+  <meta name="twitter:description" content="Free browser-based audio DSP studio for reverb, speed, pitch shifting, velvet sub-bass, beat/vocal mixing, HF smoothness, and TPDF WAV export." />
   <meta name="twitter:image" content="https://narwalindustries.github.io/Infinite-Audio-Labs/assets/logo.png" />
 
   <!-- Structured Data -->
@@ -37,7 +37,7 @@
     "image": "https://narwalindustries.github.io/Infinite-Audio-Labs/assets/logo.png",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Any (Web Browser)",
-    "description": "Free client-side studio audio workstation with Laroche-Dolson phase-locked speed and pitch shifting, parallel LR4 112 Hz studio bass boost, 3D Dattorro reverb, lookahead mastering limiter, and 16-bit TPDF WAV export.",
+    "description": "Free client-side studio audio workstation with upload-time UVR MDX-Net neural vocal/beat stem separation, Laroche-Dolson phase-locked speed and pitch shifting, parallel velvet sub-bass enhancement with sub-octave synthesis and auto-loudness, 3D Dattorro reverb, calibrated 3-band high-frequency smoothness, lookahead true-peak mastering limiter, and 16-bit TPDF WAV export.",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -199,7 +199,7 @@
       </div>
     </section>
 
-    <!-- Ultra-Clean 5 Studio Controls -->
+    <!-- Studio Controls -->
     <section class="controls-grid">
       <!-- 1. Speed -->
       <div class="control-card">
@@ -209,10 +209,10 @@
         </div>
         <input id="slider-speed" type="range" min="0.50" max="2.00" step="0.01" value="1.20" class="studio-slider" />
         <div class="slider-scale">
-          <span class="scale-tick edge-start" style="--p: 0;">0.50x</span>
-          <span class="scale-tick" style="--p: 0.333333;">1.00x</span>
-          <span class="scale-tick" style="--p: 0.666667;">1.50x</span>
-          <span class="scale-tick edge-end" style="--p: 1;">2.00x</span>
+          <span class="scale-tick edge-start" style="--p: 0;" data-target="speed" data-value="0.50">0.50x</span>
+          <span class="scale-tick" style="--p: 0.333333;" data-target="speed" data-value="1.00">1.00x</span>
+          <span class="scale-tick" style="--p: 0.666667;" data-target="speed" data-value="1.50">1.50x</span>
+          <span class="scale-tick edge-end" style="--p: 1;" data-target="speed" data-value="2.00">2.00x</span>
         </div>
         <div class="pills-row">
           <button type="button" class="pill-btn speed-pill" data-speed="0.80">0.80x</button>
@@ -229,9 +229,9 @@
         </div>
         <input id="slider-reverb" type="range" min="0" max="100" step="1" value="0" class="studio-slider" />
         <div class="slider-scale">
-          <span class="scale-tick edge-start" style="--p: 0;">0%</span>
-          <span class="scale-tick" style="--p: 0.5;">50%</span>
-          <span class="scale-tick edge-end" style="--p: 1;">100%</span>
+          <span class="scale-tick edge-start" style="--p: 0;" data-target="reverb" data-value="0">0%</span>
+          <span class="scale-tick" style="--p: 0.5;" data-target="reverb" data-value="50">50%</span>
+          <span class="scale-tick edge-end" style="--p: 1;" data-target="reverb" data-value="100">100%</span>
         </div>
       </div>
 
@@ -251,16 +251,16 @@
         <div id="pitch-wrap" class="pitch-disabled" style="display:flex; flex-direction:column; gap:10px;">
           <input id="slider-pitch" type="range" min="-12.0" max="12.0" step="0.5" value="0.0" class="studio-slider" />
           <div class="slider-scale">
-            <span class="scale-tick edge-start" style="--p: 0;">-12 st</span>
-            <span class="scale-tick" style="--p: 0.25;">-6 st</span>
-            <span class="scale-tick" style="--p: 0.5;">0 st</span>
-            <span class="scale-tick" style="--p: 0.75;">+6 st</span>
-            <span class="scale-tick edge-end" style="--p: 1;">+12 st</span>
+            <span class="scale-tick edge-start" style="--p: 0;" data-target="pitch" data-value="-12">-12 st</span>
+            <span class="scale-tick" style="--p: 0.25;" data-target="pitch" data-value="-6">-6 st</span>
+            <span class="scale-tick" style="--p: 0.5;" data-target="pitch" data-value="0">0 st</span>
+            <span class="scale-tick" style="--p: 0.75;" data-target="pitch" data-value="6">+6 st</span>
+            <span class="scale-tick edge-end" style="--p: 1;" data-target="pitch" data-value="12">+12 st</span>
           </div>
         </div>
       </div>
 
-      <!-- 4. Bass Boost -->
+      <!-- 4. Bass Boost (Upgraded Velvet Sub-Bass + Auto-Loudness Compensation) -->
       <div class="control-card">
         <div class="control-head">
           <label for="slider-bass" class="control-label">Bass Boost</label>
@@ -268,13 +268,81 @@
         </div>
         <input id="slider-bass" type="range" min="0" max="100" step="1" value="0" class="studio-slider" />
         <div class="slider-scale">
-          <span class="scale-tick edge-start" style="--p: 0;">0%</span>
-          <span class="scale-tick" style="--p: 0.5;">50%</span>
-          <span class="scale-tick edge-end" style="--p: 1;">100%</span>
+          <span class="scale-tick edge-start" style="--p: 0;" data-target="bass" data-value="0">0%</span>
+          <span class="scale-tick" style="--p: 0.5;" data-target="bass" data-value="50">50%</span>
+          <span class="scale-tick edge-end" style="--p: 1;" data-target="bass" data-value="100">100%</span>
+        </div>
+        <div class="control-subrow">
+          <span class="control-hint">Auto-Loudness (Fletcher-Munson)</span>
+          <label class="pitch-toggle" aria-label="Toggle Auto-Loudness Compensation">
+            <input id="toggle-loudness" type="checkbox" />
+            <span id="val-loudness" class="toggle-status">OFF</span>
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
         </div>
       </div>
 
-      <!-- 5. Track Volume -->
+      <!-- 5. Beat Intensity -->
+      <div class="control-card">
+        <div class="control-head">
+          <div class="control-title-wrap">
+            <label for="slider-beat" class="control-label">Beat Intensity</label>
+            <button id="btn-beat-reset" type="button" class="pill-btn" style="padding:4px 10px; font-size:11px;">100%</button>
+          </div>
+          <span id="val-beat" class="control-value">100%</span>
+        </div>
+        <input id="slider-beat" type="range" min="0" max="200" step="1" value="100" class="studio-slider" />
+        <div class="slider-scale">
+          <span class="scale-tick edge-start" style="--p: 0;" data-target="beat" data-value="0">0%</span>
+          <span class="scale-tick" style="--p: 0.25;" data-target="beat" data-value="50">50%</span>
+          <span class="scale-tick" style="--p: 0.5;" data-target="beat" data-value="100">100%</span>
+          <span class="scale-tick" style="--p: 0.75;" data-target="beat" data-value="150">150%</span>
+          <span class="scale-tick edge-end" style="--p: 1;" data-target="beat" data-value="200">200%</span>
+        </div>
+        <div class="control-hint">Phase-locked neural instrumental residual (0% mute &middot; 100% unity &middot; 200% +6 dB)</div>
+      </div>
+
+      <!-- 6. Vocal Intensity -->
+      <div class="control-card">
+        <div class="control-head">
+          <div class="control-title-wrap">
+            <label for="slider-vocal" class="control-label">Vocal Intensity</label>
+            <button id="btn-vocal-reset" type="button" class="pill-btn" style="padding:4px 10px; font-size:11px;">100%</button>
+          </div>
+          <span id="val-vocal" class="control-value">100%</span>
+        </div>
+        <input id="slider-vocal" type="range" min="0" max="200" step="1" value="100" class="studio-slider" />
+        <div class="slider-scale">
+          <span class="scale-tick edge-start" style="--p: 0;" data-target="vocal" data-value="0">0%</span>
+          <span class="scale-tick" style="--p: 0.25;" data-target="vocal" data-value="50">50%</span>
+          <span class="scale-tick" style="--p: 0.5;" data-target="vocal" data-value="100">100%</span>
+          <span class="scale-tick" style="--p: 0.75;" data-target="vocal" data-value="150">150%</span>
+          <span class="scale-tick edge-end" style="--p: 1;" data-target="vocal" data-value="200">200%</span>
+        </div>
+        <div class="control-hint">UVR MDX-Net AI vocal stem cached locally in browser (WebGPU / WASM)</div>
+      </div>
+
+      <!-- 7. High-Frequency Smoothness -->
+      <div class="control-card full-width">
+        <div class="control-head">
+          <div class="control-title-wrap">
+            <label for="slider-smooth" class="control-label">High-Frequency Smoothness</label>
+            <span class="control-chip">Adaptive De-Harsh</span>
+          </div>
+          <span id="val-smooth" class="control-value">0%</span>
+        </div>
+        <input id="slider-smooth" type="range" min="0" max="100" step="1" value="0" class="studio-slider" />
+        <div class="slider-scale">
+          <span class="scale-tick edge-start" style="--p: 0;" data-target="smooth" data-value="0">0%</span>
+          <span class="scale-tick" style="--p: 0.25;" data-target="smooth" data-value="25">25%</span>
+          <span class="scale-tick" style="--p: 0.5;" data-target="smooth" data-value="50">50%</span>
+          <span class="scale-tick" style="--p: 0.75;" data-target="smooth" data-value="75">75%</span>
+          <span class="scale-tick edge-end" style="--p: 1;" data-target="smooth" data-value="100">100%</span>
+        </div>
+        <div class="control-hint">Calibrated 3-band dynamic de-harshing (3.4 kHz presence, 6.8 kHz sibilance &amp; 10.5 kHz air) without dulling natural sparkle</div>
+      </div>
+
+      <!-- 8. Track Volume -->
       <div class="control-card full-width">
         <div class="control-head">
           <label for="slider-volume" class="control-label">Track Volume</label>
@@ -282,10 +350,10 @@
         </div>
         <input id="slider-volume" type="range" min="0" max="150" step="1" value="100" class="studio-slider" />
         <div class="slider-scale">
-          <span class="scale-tick edge-start" style="--p: 0;">0%</span>
-          <span class="scale-tick" style="--p: 0.333333;">50%</span>
-          <span class="scale-tick" style="--p: 0.666667;">100%</span>
-          <span class="scale-tick edge-end" style="--p: 1;">150%</span>
+          <span class="scale-tick edge-start" style="--p: 0;" data-target="volume" data-value="0">0%</span>
+          <span class="scale-tick" style="--p: 0.333333;" data-target="volume" data-value="50">50%</span>
+          <span class="scale-tick" style="--p: 0.666667;" data-target="volume" data-value="100">100%</span>
+          <span class="scale-tick edge-end" style="--p: 1;" data-target="volume" data-value="150">150%</span>
         </div>
       </div>
     </section>
@@ -295,37 +363,47 @@
       <div class="lab-section-head">
         <div>
           <h2 class="lab-title">DSP Signal Chain</h2>
-          <p class="lab-subtitle">Zero-latency browser routing powered by four custom real-time AudioWorklet processors</p>
+          <p class="lab-subtitle">Low-latency browser routing powered by custom AudioWorklet cores &amp; native Web Audio parallel filtering</p>
         </div>
-        <span class="lab-badge">4-Stage Pipeline &middot; Local DSP</span>
+        <span class="lab-badge">6-Stage Pipeline &middot; Local DSP</span>
       </div>
 
       <div class="chain-grid">
         <div class="chain-node">
           <div class="chain-step">Stage 01</div>
-          <div class="chain-title">Phase-Locked Stretch</div>
-          <div class="chain-sub">Laroche-Dolson identity phase-locked STFT &middot; 2048-pt FFT, 8&times; Hann overlap</div>
+          <div class="chain-title">Neural Stem Split</div>
+          <div class="chain-sub">Upload-time UVR MDX-Net ONNX (WebGPU/WASM, locally cached) + lossless residual Beat = Mix &minus; Vocal</div>
         </div>
         <div class="chain-node">
           <div class="chain-step">Stage 02</div>
-          <div class="chain-title">Airy Studio Bass</div>
-          <div class="chain-sub">Parallel LR4 24 dB/oct crossover at 112 Hz with sub-clean HPF &amp; transient bloom</div>
+          <div class="chain-title">Phase-Locked Stretch</div>
+          <div class="chain-sub">Sample-locked Beat/Vocal mixing inside 2048-pt Laroche-Dolson STFT (8&times; Hann overlap)</div>
         </div>
         <div class="chain-node">
           <div class="chain-step">Stage 03</div>
+          <div class="chain-title">Velvet Sub-Bass</div>
+          <div class="chain-sub">Parallel dual 95 Hz LPF, 25&ndash;45 Hz sub-octave synth, &minus;24 dB punch comp, 260 Hz mud cut &amp; LR4 airy bloom</div>
+        </div>
+        <div class="chain-node">
+          <div class="chain-step">Stage 04</div>
           <div class="chain-title">Dattorro 3D Reverb</div>
           <div class="chain-sub">Stereo figure-8 spatial tank &middot; 26 ms pre-delay, 175 Hz HPF &amp; warm damping</div>
         </div>
         <div class="chain-node">
-          <div class="chain-step">Stage 04</div>
-          <div class="chain-title">Lookahead Limiter</div>
-          <div class="chain-sub">5 ms lookahead peak control at &minus;0.3 dBFS ceiling with 85 ms release</div>
+          <div class="chain-step">Stage 05</div>
+          <div class="chain-title">HF Smoothness</div>
+          <div class="chain-sub">3-band RMS dynamic de-harshing at 3.4 kHz, 6.8 kHz &amp; 10.5 kHz with reverb-aware gating</div>
+        </div>
+        <div class="chain-node">
+          <div class="chain-step">Stage 06</div>
+          <div class="chain-title">True-Peak Protection</div>
+          <div class="chain-sub">20:1 master compressor (&minus;1.5 dB) + 5 ms 4&times; inter-sample lookahead limiter &amp; 0.95 ceiling gain</div>
         </div>
       </div>
 
       <div class="chain-foot">
         <span class="chain-foot-label">Export Parity</span>
-        <span>Offline <strong>Studio WAV</strong> rendering runs the exact same DSP cores sample-for-sample and finishes with <strong>16-bit TPDF dither</strong>.</span>
+        <span>Offline <strong>Studio WAV</strong> rendering runs the exact same 6-stage DSP chain sample-for-sample with latency alignment and <strong>16-bit TPDF dither</strong>.</span>
       </div>
     </section>
 
@@ -342,32 +420,32 @@
 
         <dl class="spec-list">
           <div class="spec-row">
-            <dt class="spec-key">Spectral Engine</dt>
-            <dd class="spec-val">2048-pt FFT &middot; Hs = 256</dd>
+            <dt class="spec-key">Neural Stem Engine</dt>
+            <dd class="spec-val">MDX-Net ONNX &middot; 7680-pt STFT &middot; 50% OLA</dd>
           </div>
           <div class="spec-row">
-            <dt class="spec-key">Tempo / Pitch Range</dt>
-            <dd class="spec-val">0.50x&ndash;2.00x &middot; &plusmn;12.0 st</dd>
+            <dt class="spec-key">Stretch &amp; Pitch Core</dt>
+            <dd class="spec-val">2048-pt Phase-Locked &middot; 0.50x&ndash;2.00x &middot; &plusmn;12 st</dd>
           </div>
           <div class="spec-row">
-            <dt class="spec-key">Bass Crossover</dt>
-            <dd class="spec-val">LR4 @ 112 Hz &middot; 26 Hz HPF</dd>
+            <dt class="spec-key">Velvet Sub-Bass Path</dt>
+            <dd class="spec-val">2&times; 95 Hz LPF &middot; 25&ndash;45 Hz Sub-Octave</dd>
           </div>
           <div class="spec-row">
-            <dt class="spec-key">Reverb Pre-Delay / Tail</dt>
-            <dd class="spec-val">26 ms &middot; 4.0 s Export Tail</dd>
+            <dt class="spec-key">Main Clarity &amp; Punch</dt>
+            <dd class="spec-val">24 Hz HPF &middot; 260 Hz (&minus;2.5 dB) &middot; 4:1 Comp</dd>
           </div>
           <div class="spec-row">
-            <dt class="spec-key">Limiter Ceiling</dt>
-            <dd class="spec-val">&minus;0.3 dBFS &middot; 5 ms Lookahead</dd>
+            <dt class="spec-key">HF Smoothness Bands</dt>
+            <dd class="spec-val">3.4 kHz &middot; 6.8 kHz &middot; 10.5 kHz Air Shelf</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-key">Master Protection</dt>
+            <dd class="spec-val">20:1 @ &minus;1.5 dB + 5 ms TP Limiter &middot; 0.95</dd>
           </div>
           <div class="spec-row">
             <dt class="spec-key">WAV Output Format</dt>
-            <dd class="spec-val">16-bit Stereo PCM + TPDF</dd>
-          </div>
-          <div class="spec-row">
-            <dt class="spec-key">Audio Privacy</dt>
-            <dd class="spec-val">100% In-Browser &middot; No Upload</dd>
+            <dd class="spec-val">16-bit Stereo PCM + TPDF &middot; Local Only</dd>
           </div>
         </dl>
       </div>
@@ -387,16 +465,16 @@
             <p>Click or drag across the waveform to audition any section instantly. Press <kbd class="kbd-chip">Space</kbd> to play/pause or use <strong>-5s / +5s</strong> for tight cue checks.</p>
           </li>
           <li class="guide-item">
-            <span class="guide-kicker">Decoupled Pitch Engine</span>
-            <p>Adjust <strong>Speed</strong> freely without chipmunk artifacts, or flip <strong>Pitch</strong> ON to shift tuning independently from <strong>&minus;12 st</strong> to <strong>+12 st</strong> in 0.5 st steps.</p>
+            <span class="guide-kicker">Velvet Sub-Bass &amp; Auto-Loudness</span>
+            <p>Dial <strong>Bass Boost</strong> for deep compressed sub-octave weight with automatic 260 Hz mud clearing. Enable <strong>Auto-Loudness</strong> to maintain balanced bass warmth at lower playback volumes.</p>
           </li>
           <li class="guide-item">
-            <span class="guide-kicker">Headroom &amp; GR Metering</span>
-            <p>Keep an eye on the <strong>Output</strong> peak and <strong>GR</strong> bar when pushing Track Volume above 100% or stacking Bass Boost so transients stay clean before export.</p>
+            <span class="guide-kicker">Neural Beat / Vocal Stems &amp; HF Smoothness</span>
+            <p>Play immediately while <strong>MDX-Net AI</strong> separates vocals &amp; beat in the background (cached after first load). Adjust <strong>Beat</strong> &amp; <strong>Vocal</strong> from isolated stems to +6 dB, and raise <strong>HF Smoothness</strong> to tame harsh highs or reverb tails.</p>
           </li>
           <li class="guide-item">
             <span class="guide-kicker">Instant Value Reset</span>
-            <p>Click any scale tick label beneath a slider to snap directly to that value, or tap <strong>0.0 st</strong> to zero pitch tuning.</p>
+            <p>Click any scale tick label beneath a slider to snap directly to that value, double-click a slider to reset it, or tap <strong>0.0 st</strong> / <strong>100%</strong> reset pills.</p>
           </li>
         </ul>
       </div>
@@ -406,18 +484,18 @@
     <section class="usecase-grid" aria-label="Studio Applications">
       <article class="control-card usecase-card">
         <span class="chain-step">Mastering &amp; Edit</span>
-        <h3 class="usecase-title">Slowed + Reverb &amp; Speed Edits</h3>
-        <p class="usecase-copy">Pair phase-locked tempo stretching with the 3D Dattorro spatial tank for smooth atmospheric tails without metallic smearing.</p>
+        <h3 class="usecase-title">Slowed + Reverb &amp; Smooth Treble</h3>
+        <p class="usecase-copy">Pair phase-locked tempo stretching with the 3D Dattorro spatial tank and adaptive HF Smoothness for lush atmospheric tails without ear fatigue.</p>
       </article>
       <article class="control-card usecase-card">
-        <span class="chain-step">Key &amp; Vocal Prep</span>
-        <h3 class="usecase-title">Independent Semitone Tuning</h3>
-        <p class="usecase-copy">Transpose stems, instrumentals, or backing tracks up to a full octave while keeping groove timing locked.</p>
+        <span class="chain-step">Mix Rebalancing</span>
+        <h3 class="usecase-title">Beat, Vocal &amp; Sub-Bass Sculpting</h3>
+        <p class="usecase-copy">Lift vocals or punch up rhythmic beats independently while building clean, compressed 25&ndash;45 Hz sub-octave foundation underneath.</p>
       </article>
       <article class="control-card usecase-card">
         <span class="chain-step">Client-Side Bounce</span>
         <h3 class="usecase-title">Lossless Studio WAV Export</h3>
-        <p class="usecase-copy">Render full-length stereo masters offline in your browser with automatic reverb tail capture and TPDF dithering.</p>
+        <p class="usecase-copy">Render full-length stereo masters offline in your browser with true-peak protection, reverb tail capture, and 16-bit TPDF dithering.</p>
       </article>
     </section>
 

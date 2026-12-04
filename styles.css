@@ -500,7 +500,7 @@ h1 {
   background: var(--ink);
 }
 
-/* 5 Studio Controls Grid */
+/* Studio Controls Grid */
 .controls-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -549,6 +549,34 @@ h1 {
   font-size: 0.96rem;
   font-weight: 700;
   color: var(--blue);
+}
+
+.control-subrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.control-hint {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.control-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--blue-soft);
+  border: 1px solid var(--blue-border);
+  color: var(--blue);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
 }
 
 /* Sliders */
@@ -621,6 +649,12 @@ input[type="range"].studio-slider::-moz-range-thumb {
   white-space: nowrap;
   line-height: 1;
   padding-top: 6px;
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.scale-tick:hover {
+  color: var(--blue);
 }
 
 .scale-tick::before {
@@ -695,7 +729,7 @@ input[type="range"].studio-slider::-moz-range-thumb {
   box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
 }
 
-/* Pitch Toggle Switch (Exact Geometric Pill Switch) */
+/* Pitch & Auto-Loudness Toggle Switch (Exact Geometric Pill Switch) */
 .pitch-toggle {
   position: relative;
   display: inline-flex;
@@ -910,7 +944,7 @@ input[type="range"].studio-slider::-moz-range-thumb {
 
 .chain-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
