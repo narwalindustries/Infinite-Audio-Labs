@@ -8,6 +8,10 @@
   <strong>Studio-Grade Browser DSP Audio Engine &mdash; Speed, Pitch, Spatial Reverb &amp; Mastering</strong>
   <br />
   <sub>Engineered &amp; Owned by <strong>Narwal Software Solutions</strong> (<strong>Narwal Industries</strong>)</sub>
+  <br /><br />
+  <a href="https://narwalindustries.github.io/Infinite-Audio-Labs/" target="_blank" rel="noopener noreferrer">
+    <img src="https://img.shields.io/badge/Live%20Preview-Open%20Infinite%20Audio%20Labs-2563EB?style=for-the-badge" alt="Live Preview - Infinite Audio Labs" />
+  </a>
 </p>
 
 <p align="center">
@@ -68,7 +72,9 @@ Infinite Audio Labs/
 
 ## Usage
 
-1. Open `index.html` in a modern browser over a local web server (recommended for `AudioWorklet` support, e.g., VS Code Live Server or `npx serve .`).
+**Live Website:** [https://narwalindustries.github.io/Infinite-Audio-Labs/](https://narwalindustries.github.io/Infinite-Audio-Labs/)
+
+1. Launch the live studio at **[narwalindustries.github.io/Infinite-Audio-Labs](https://narwalindustries.github.io/Infinite-Audio-Labs/)**, or open `index.html` locally over a web server (recommended for `AudioWorklet` support, e.g., VS Code Live Server or `npx serve .`).
 2. Drop or upload any supported audio track (`MP3`, `WAV`, `FLAC`, `M4A`, `OGG`, `AAC`, `WEBM`).
 3. Dial in **Speed**, **Reverb**, **Pitch**, **Bass Boost**, and **Track Volume**—or click any slider scale tick to snap directly to that value.
 4. Use `Space` to toggle Play/Pause, drag on the waveform to scrub, and monitor **Output** (`dBFS`) and **GR** (`dB`).
