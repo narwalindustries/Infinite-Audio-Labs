@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infinite Audio Labs</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container"></div>
+
+  <main class="app-shell">
+    <!-- Clean Minimal Header -->
+    <header class="studio-header">
+      <div class="brand-group">
+        <!-- Swappable Logo Container: replace SVG/innerHTML with your custom logo anytime -->
+        <div id="appLogo" aria-label="Infinite Audio Labs Logo">
+          <img src="assets/logo.png" alt="Infinite Audio Labs Logo" />
+        </div>
+        <h1>Infinite Audio Labs</h1>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-change-header" type="button" class="btn" style="display:none;">Change Track</button>
+        <button id="btn-reset" type="button" class="btn">Reset All</button>
+        <button id="btn-export" type="button" class="btn btn-primary" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="export-btn-label">Export Studio WAV</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Export Progress Banner (shown only during render) -->
+    <div id="export-progress" class="export-progress">
+      <div class="export-progress-head">
+        <span id="export-status">Rendering Studio Master...</span>
+        <span id="export-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="export-bar" class="progress-bar"></div>
+      </div>
+    </div>
+
+    <!-- Upload, Visualizer & Transport Deck -->
+    <section class="studio-card">
+      <input id="file-input" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.webm" style="display:none" />
+
+      <!-- Initial Dropzone (replaced by compact track bar once a song is loaded) -->
+      <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Upload audio file">
+        <div class="dropzone-info">
+          <div class="upload-icon-box" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <div style="min-width:0">
+            <div class="track-title">Drop an audio file here or click to upload</div>
+            <div class="track-meta">MP3, WAV, FLAC, M4A, OGG &middot; Instant local playback</div>
+          </div>
+        </div>
+        <button id="btn-browse" type="button" class="btn btn-primary">Upload Track</button>
+      </div>
+
+      <!-- Compact Loaded Track Bar -->
+      <div id="track-bar" class="track-bar">
+        <div class="dropzone-info">
+          <div class="upload-icon-box" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+          </div>
+          <div style="min-width:0">
+            <div id="track-title" class="track-title">Track Name</div>
+            <div id="track-meta" class="track-meta">Stereo</div>
+          </div>
+        </div>
+        <button id="btn-change-track" type="button" class="btn">Change Track</button>
+      </div>
+
+      <!-- 64-Bar High-DPI Multi-Layered Liquid Spectrum Visualizer -->
+      <div class="spectrum-wrap">
+        <canvas id="spectrum-canvas"></canvas>
+      </div>
+
+      <!-- Scrubbable Waveform Timeline -->
+      <div class="waveform-wrap">
+        <canvas id="waveform-canvas"></canvas>
+        <div id="waveform-empty" class="waveform-overlay">
+          <strong style="color:var(--ink)">No track loaded</strong>
+          <span>Upload any song above to start</span>
+        </div>
+        <div id="waveform-decoding" class="waveform-overlay hidden">
+          <div class="spinner"></div>
+          <strong style="color:var(--blue)">Decoding audio...</strong>
+        </div>
+        <div id="hover-time" class="hover-time">0:00</div>
+      </div>
+
+      <!-- Transport & Live Stereo Meter -->
+      <div class="transport-row">
+        <div class="transport-left">
+          <button id="btn-skip-back" type="button" class="btn" disabled title="Skip back 5 seconds" style="height:36px; padding:0 10px; font-family:var(--font-mono); font-size:0.74rem;">-5s</button>
+
+          <button id="btn-play" type="button" class="play-circle" disabled aria-label="Play or Pause">
+            <svg id="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+            <svg id="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+          </button>
+
+          <button id="btn-skip-fwd" type="button" class="btn" disabled title="Skip forward 5 seconds" style="height:36px; padding:0 10px; font-family:var(--font-mono); font-size:0.74rem;">+5s</button>
+
+          <div>
+            <div class="time-readout">
+              <span id="time-current">0:00</span>
+              <span class="muted"> / </span>
+              <span id="time-total" class="muted">0:00</span>
+            </div>
+            <div style="margin-top:4px; display:flex; gap:6px; align-items:center;">
+              <button id="btn-loop" type="button" class="btn btn-active" style="height:26px; padding:0 10px; font-size:0.72rem;">Loop: On</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stereo Peak & Limiter GR Meter -->
+        <div class="meter-panel">
+          <div class="meter-header">
+            <span>Output</span>
+            <span><strong id="meter-db">-&infin; dBFS</strong> &middot; <span id="meter-gr">GR 0.0 dB</span></span>
+          </div>
+          <div class="meter-row">
+            <span class="meter-label">L</span>
+            <div class="meter-track"><div id="meter-l" class="meter-fill"></div></div>
+          </div>
+          <div class="meter-row">
+            <span class="meter-label">R</span>
+            <div class="meter-track"><div id="meter-r" class="meter-fill"></div></div>
+          </div>
+          <div class="meter-row">
+            <span class="meter-label">GR</span>
+            <div class="meter-track"><div id="meter-gr-bar" class="meter-fill gr"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ultra-Clean 5 Studio Controls -->
+    <section class="controls-grid">
+      <!-- 1. Speed -->
+      <div class="control-card">
+        <div class="control-head">
+          <label for="slider-speed" class="control-label">Speed</label>
+          <span id="val-speed" class="control-value">1.20x</span>
+        </div>
+        <input id="slider-speed" type="range" min="0.50" max="2.00" step="0.01" value="1.20" class="studio-slider" />
+        <div class="slider-scale">
+          <span class="scale-tick edge-start" style="--p: 0;">0.50x</span>
+          <span class="scale-tick" style="--p: 0.333333;">1.00x</span>
+          <span class="scale-tick" style="--p: 0.666667;">1.50x</span>
+          <span class="scale-tick edge-end" style="--p: 1;">2.00x</span>
+        </div>
+        <div class="pills-row">
+          <button type="button" class="pill-btn speed-pill" data-speed="0.80">0.80x</button>
+          <button type="button" class="pill-btn speed-pill" data-speed="1.00">1x</button>
+          <button type="button" class="pill-btn speed-pill active" data-speed="1.20">1.20x</button>
+        </div>
+      </div>
+
+      <!-- 2. Reverb -->
+      <div class="control-card">
+        <div class="control-head">
+          <label for="slider-reverb" class="control-label">Reverb</label>
+          <span id="val-reverb" class="control-value">0%</span>
+        </div>
+        <input id="slider-reverb" type="range" min="0" max="100" step="1" value="0" class="studio-slider" />
+        <div class="slider-scale">
+          <span class="scale-tick edge-start" style="--p: 0;">0%</span>
+          <span class="scale-tick" style="--p: 0.5;">50%</span>
+          <span class="scale-tick edge-end" style="--p: 1;">100%</span>
+        </div>
+      </div>
+
+      <!-- 3. Pitch -->
+      <div class="control-card">
+        <div class="control-head">
+          <div class="control-title-wrap">
+            <span class="control-label">Pitch</span>
+            <button id="btn-pitch-zero" type="button" class="pill-btn" style="padding:4px 10px; font-size:11px;">0.0 st</button>
+          </div>
+          <label class="pitch-toggle" aria-label="Toggle Pitch Shift">
+            <input id="toggle-pitch" type="checkbox" />
+            <span id="val-pitch" class="toggle-status">OFF</span>
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+        <div id="pitch-wrap" class="pitch-disabled" style="display:flex; flex-direction:column; gap:10px;">
+          <input id="slider-pitch" type="range" min="-12.0" max="12.0" step="0.5" value="0.0" class="studio-slider" />
+          <div class="slider-scale">
+            <span class="scale-tick edge-start" style="--p: 0;">-12 st</span>
+            <span class="scale-tick" style="--p: 0.25;">-6 st</span>
+            <span class="scale-tick" style="--p: 0.5;">0 st</span>
+            <span class="scale-tick" style="--p: 0.75;">+6 st</span>
+            <span class="scale-tick edge-end" style="--p: 1;">+12 st</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Bass Boost -->
+      <div class="control-card">
+        <div class="control-head">
+          <label for="slider-bass" class="control-label">Bass Boost</label>
+          <span id="val-bass" class="control-value">+0%</span>
+        </div>
+        <input id="slider-bass" type="range" min="0" max="100" step="1" value="0" class="studio-slider" />
+        <div class="slider-scale">
+          <span class="scale-tick edge-start" style="--p: 0;">0%</span>
+          <span class="scale-tick" style="--p: 0.5;">50%</span>
+          <span class="scale-tick edge-end" style="--p: 1;">100%</span>
+        </div>
+      </div>
+
+      <!-- 5. Track Volume -->
+      <div class="control-card full-width">
+        <div class="control-head">
+          <label for="slider-volume" class="control-label">Track Volume</label>
+          <span id="val-volume" class="control-value">100%</span>
+        </div>
+        <input id="slider-volume" type="range" min="0" max="150" step="1" value="100" class="studio-slider" />
+        <div class="slider-scale">
+          <span class="scale-tick edge-start" style="--p: 0;">0%</span>
+          <span class="scale-tick" style="--p: 0.333333;">50%</span>
+          <span class="scale-tick" style="--p: 0.666667;">100%</span>
+          <span class="scale-tick edge-end" style="--p: 1;">150%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Studio Signal Chain Architecture -->
+    <section class="studio-card lab-section" aria-label="DSP Signal Chain Architecture">
+      <div class="lab-section-head">
+        <div>
+          <h2 class="lab-title">DSP Signal Chain</h2>
+          <p class="lab-subtitle">Zero-latency browser routing powered by four custom real-time AudioWorklet processors</p>
+        </div>
+        <span class="lab-badge">4-Stage Pipeline &middot; Local DSP</span>
+      </div>
+
+      <div class="chain-grid">
+        <div class="chain-node">
+          <div class="chain-step">Stage 01</div>
+          <div class="chain-title">Phase-Locked Stretch</div>
+          <div class="chain-sub">Laroche-Dolson identity phase-locked STFT &middot; 2048-pt FFT, 8&times; Hann overlap</div>
+        </div>
+        <div class="chain-node">
+          <div class="chain-step">Stage 02</div>
+          <div class="chain-title">Airy Studio Bass</div>
+          <div class="chain-sub">Parallel LR4 24 dB/oct crossover at 112 Hz with sub-clean HPF &amp; transient bloom</div>
+        </div>
+        <div class="chain-node">
+          <div class="chain-step">Stage 03</div>
+          <div class="chain-title">Dattorro 3D Reverb</div>
+          <div class="chain-sub">Stereo figure-8 spatial tank &middot; 26 ms pre-delay, 175 Hz HPF &amp; warm damping</div>
+        </div>
+        <div class="chain-node">
+          <div class="chain-step">Stage 04</div>
+          <div class="chain-title">Lookahead Limiter</div>
+          <div class="chain-sub">5 ms lookahead peak control at &minus;0.3 dBFS ceiling with 85 ms release</div>
+        </div>
+      </div>
+
+      <div class="chain-foot">
+        <span class="chain-foot-label">Export Parity</span>
+        <span>Offline <strong>Studio WAV</strong> rendering runs the exact same DSP cores sample-for-sample and finishes with <strong>16-bit TPDF dither</strong>.</span>
+      </div>
+    </section>
+
+    <!-- Technical Specs & Studio Workflow -->
+    <section class="lab-two-col" aria-label="Technical Specifications and Studio Guide">
+      <div class="studio-card lab-section">
+        <div class="lab-section-head">
+          <div>
+            <h2 class="lab-title">Engine Specifications</h2>
+            <p class="lab-subtitle">Verified DSP parameters &amp; mastering tolerances</p>
+          </div>
+          <span class="lab-badge">IEEE Float32</span>
+        </div>
+
+        <dl class="spec-list">
+          <div class="spec-row">
+            <dt class="spec-key">Spectral Engine</dt>
+            <dd class="spec-val">2048-pt FFT &middot; Hs = 256</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-key">Tempo / Pitch Range</dt>
+            <dd class="spec-val">0.50x&ndash;2.00x &middot; &plusmn;12.0 st</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-key">Bass Crossover</dt>
+            <dd class="spec-val">LR4 @ 112 Hz &middot; 26 Hz HPF</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-key">Reverb Pre-Delay / Tail</dt>
+            <dd class="spec-val">26 ms &middot; 4.0 s Export Tail</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-key">Limiter Ceiling</dt>
+            <dd class="spec-val">&minus;0.3 dBFS &middot; 5 ms Lookahead</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-key">WAV Output Format</dt>
+            <dd class="spec-val">16-bit Stereo PCM + TPDF</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-key">Audio Privacy</dt>
+            <dd class="spec-val">100% In-Browser &middot; No Upload</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="studio-card lab-section">
+        <div class="lab-section-head">
+          <div>
+            <h2 class="lab-title">Studio Reference &amp; Controls</h2>
+            <p class="lab-subtitle">Gain staging, precision scrubbing &amp; shortcuts</p>
+          </div>
+          <span class="lab-badge">Quick Guide</span>
+        </div>
+
+        <ul class="guide-list">
+          <li class="guide-item">
+            <span class="guide-kicker">Transport &amp; Scrubbing</span>
+            <p>Click or drag across the waveform to audition any section instantly. Press <kbd class="kbd-chip">Space</kbd> to play/pause or use <strong>-5s / +5s</strong> for tight cue checks.</p>
+          </li>
+          <li class="guide-item">
+            <span class="guide-kicker">Decoupled Pitch Engine</span>
+            <p>Adjust <strong>Speed</strong> freely without chipmunk artifacts, or flip <strong>Pitch</strong> ON to shift tuning independently from <strong>&minus;12 st</strong> to <strong>+12 st</strong> in 0.5 st steps.</p>
+          </li>
+          <li class="guide-item">
+            <span class="guide-kicker">Headroom &amp; GR Metering</span>
+            <p>Keep an eye on the <strong>Output</strong> peak and <strong>GR</strong> bar when pushing Track Volume above 100% or stacking Bass Boost so transients stay clean before export.</p>
+          </li>
+          <li class="guide-item">
+            <span class="guide-kicker">Instant Value Reset</span>
+            <p>Click any scale tick label beneath a slider to snap directly to that value, or tap <strong>0.0 st</strong> to zero pitch tuning.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Studio Applications -->
+    <section class="usecase-grid" aria-label="Studio Applications">
+      <article class="control-card usecase-card">
+        <span class="chain-step">Mastering &amp; Edit</span>
+        <h3 class="usecase-title">Slowed + Reverb &amp; Speed Edits</h3>
+        <p class="usecase-copy">Pair phase-locked tempo stretching with the 3D Dattorro spatial tank for smooth atmospheric tails without metallic smearing.</p>
+      </article>
+      <article class="control-card usecase-card">
+        <span class="chain-step">Key &amp; Vocal Prep</span>
+        <h3 class="usecase-title">Independent Semitone Tuning</h3>
+        <p class="usecase-copy">Transpose stems, instrumentals, or backing tracks up to a full octave while keeping groove timing locked.</p>
+      </article>
+      <article class="control-card usecase-card">
+        <span class="chain-step">Client-Side Bounce</span>
+        <h3 class="usecase-title">Lossless Studio WAV Export</h3>
+        <p class="usecase-copy">Render full-length stereo masters offline in your browser with automatic reverb tail capture and TPDF dithering.</p>
+      </article>
+    </section>
+
+    <!-- Clean Minimal Footer -->
+    <footer class="studio-footer">
+      <span>Infinite Audio Labs</span>
+      <span>&copy; 2026 <strong>Narwal Software Solutions</strong></span>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
