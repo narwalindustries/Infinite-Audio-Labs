@@ -84,6 +84,10 @@ body::after {
   }
 }
 
+body.is-separating::after {
+  animation-play-state: paused;
+}
+
 .app-shell {
   position: relative;
   z-index: 1;
@@ -98,6 +102,8 @@ body::after {
 
 /* Header */
 .studio-header {
+  position: relative;
+  z-index: 20;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -205,10 +211,8 @@ h1 {
 
 /* Cards */
 .studio-card {
-  background: rgba(255, 255, 255, 0.92);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(226, 232, 240, 0.9);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(226, 232, 240, 0.95);
   border-radius: 16px;
   padding: 20px;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -14px rgba(37, 99, 235, 0.10);
@@ -489,14 +493,16 @@ h1 {
 
 .meter-fill {
   height: 100%;
-  width: 0%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
   background: var(--blue);
   border-radius: 999px;
-  transition: width 55ms linear;
+  will-change: transform;
 }
 
 .meter-fill.gr {
-  margin-left: auto;
+  transform-origin: right center;
   background: var(--ink);
 }
 
@@ -508,16 +514,140 @@ h1 {
 }
 
 .control-card {
-  background: rgba(255, 255, 255, 0.92);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(226, 232, 240, 0.9);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(226, 232, 240, 0.95);
   border-radius: 16px;
   padding: 18px 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
+/* Export Popover, Presets, De-Clip & Hybrid Reverb Extras */
+.export-action-group {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.export-gear-btn {
+  width: 36px;
+  padding: 0;
+}
+
+.export-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(340px, calc(100vw - 28px));
+  padding: 14px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.export-popover[hidden] {
+  display: none;
+}
+
+.export-opt-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.export-opt-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.presets-bar {
+  padding: 12px 18px;
+}
+
+.presets-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.track-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.clip-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #DC2626;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.clip-badge[hidden],
+.reverb-split-wrap[hidden],
+#reverb-split-notice[hidden] {
+  display: none;
+}
+
+.mode-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.reverb-split-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reverb-fine-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.compact-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.compact-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.mono-val {
+  font-family: var(--font-mono);
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .control-card.full-width {

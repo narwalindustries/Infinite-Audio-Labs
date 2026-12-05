@@ -54,6 +54,46 @@
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="apple-touch-icon" href="assets/logo.png" />
   <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        if (window.crossOriginIsolated) {
+          sessionStorage.removeItem('ial_coi_reloaded');
+          return;
+        }
+        if (!('serviceWorker' in navigator)) return;
+        if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+        var canGuard = false;
+        try {
+          sessionStorage.setItem('ial_coi_probe', '1');
+          canGuard = sessionStorage.getItem('ial_coi_probe') === '1';
+          sessionStorage.removeItem('ial_coi_probe');
+        } catch (_) {
+          canGuard = false;
+        }
+        if (!canGuard) return;
+
+        function reloadOnceForCOI() {
+          try {
+            if (window.__ialHasTrack || window.crossOriginIsolated || sessionStorage.getItem('ial_coi_reloaded') === '1') return;
+            sessionStorage.setItem('ial_coi_reloaded', '1');
+            if (sessionStorage.getItem('ial_coi_reloaded') === '1') {
+              location.reload();
+            }
+          } catch (_) {}
+        }
+
+        navigator.serviceWorker.register('./coi-serviceworker.js').then(function (reg) {
+          reg.update().catch(function () {});
+          if (navigator.serviceWorker.controller) {
+            reloadOnceForCOI();
+            return;
+          }
+          navigator.serviceWorker.addEventListener('controllerchange', reloadOnceForCOI);
+        }).catch(function () {});
+      } catch (_) {}
+    })();
+  </script>
 </head>
 <body>
   <div id="toast-container" class="toast-container"></div>
@@ -72,14 +112,48 @@
       <div class="header-actions">
         <button id="btn-change-header" type="button" class="btn" style="display:none;">Change Track</button>
         <button id="btn-reset" type="button" class="btn">Reset All</button>
-        <button id="btn-export" type="button" class="btn btn-primary" disabled>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          <span id="export-btn-label">Export Studio WAV</span>
-        </button>
+        <div class="export-action-group">
+          <button id="btn-export" type="button" class="btn btn-primary" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="export-btn-label">Export Studio WAV</span>
+          </button>
+          <button id="btn-export-options" type="button" class="btn export-gear-btn" aria-expanded="false" aria-controls="export-options-panel" title="Export format, stems & LUFS options">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div id="export-options-panel" class="export-popover" hidden>
+            <div class="export-opt-group">
+              <div class="export-opt-label">Format</div>
+              <div class="pills-row">
+                <button type="button" class="pill-btn export-fmt-pill" data-format="wav24">24-bit WAV</button>
+                <button type="button" class="pill-btn export-fmt-pill active" data-format="wav16">16-bit WAV</button>
+                <button type="button" class="pill-btn export-fmt-pill" data-format="mp3">320k MP3</button>
+              </div>
+            </div>
+            <div class="export-opt-group">
+              <div class="export-opt-label">Export Content</div>
+              <div class="pills-row">
+                <button type="button" class="pill-btn export-stem-pill active" data-stem="master">Full Master</button>
+                <button type="button" class="pill-btn export-stem-pill" data-stem="vocal">Vocals Only</button>
+                <button type="button" class="pill-btn export-stem-pill" data-stem="beat">Beat Only</button>
+                <button type="button" class="pill-btn export-stem-pill" data-stem="all">All Stems</button>
+              </div>
+            </div>
+            <div class="export-opt-group">
+              <div class="export-opt-label">Target Loudness (BS.1770-4)</div>
+              <div class="pills-row">
+                <button type="button" class="pill-btn export-lufs-pill active" data-lufs="off">Original</button>
+                <button type="button" class="pill-btn export-lufs-pill" data-lufs="-14">-14 LUFS</button>
+                <button type="button" class="pill-btn export-lufs-pill" data-lufs="-9">-9 LUFS</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -127,11 +201,22 @@
             </svg>
           </div>
           <div style="min-width:0">
-            <div id="track-title" class="track-title">Track Name</div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div id="track-title" class="track-title">Track Name</div>
+              <span id="clip-badge" class="clip-badge" hidden>Clipping Detected</span>
+            </div>
             <div id="track-meta" class="track-meta">Stereo</div>
           </div>
         </div>
-        <button id="btn-change-track" type="button" class="btn">Change Track</button>
+        <div class="track-bar-actions">
+          <label class="pitch-toggle compact-toggle" title="Reconstruct hard-clipped peaks via Cubic Hermite interpolation">
+            <span class="control-hint" style="font-weight:600; color:var(--ink);">De-Clip</span>
+            <input id="toggle-declip" type="checkbox" />
+            <span id="val-declip" class="toggle-status">OFF</span>
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+          <button id="btn-change-track" type="button" class="btn">Change Track</button>
+        </div>
       </div>
 
       <!-- 64-Bar High-DPI Multi-Layered Liquid Spectrum Visualizer -->
@@ -171,16 +256,17 @@
               <span class="muted"> / </span>
               <span id="time-total" class="muted">0:00</span>
             </div>
-            <div style="margin-top:4px; display:flex; gap:6px; align-items:center;">
+            <div style="margin-top:4px; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <button id="btn-loop" type="button" class="btn btn-active" style="height:26px; padding:0 10px; font-size:0.72rem;">Loop: On</button>
+              <button id="btn-ab-compare" type="button" class="btn" disabled title="Loudness-matched A/B Compare (Shortcut: B)" style="height:26px; padding:0 10px; font-size:0.72rem;">A/B: Processed</button>
             </div>
           </div>
         </div>
 
-        <!-- Stereo Peak & Limiter GR Meter -->
+        <!-- Stereo Peak, LUFS & Limiter GR Meter -->
         <div class="meter-panel">
           <div class="meter-header">
-            <span>Output</span>
+            <span>Output &middot; <strong id="meter-lufs">-&infin; LUFS</strong></span>
             <span><strong id="meter-db">-&infin; dBFS</strong> &middot; <span id="meter-gr">GR 0.0 dB</span></span>
           </div>
           <div class="meter-row">
@@ -199,15 +285,31 @@
       </div>
     </section>
 
+    <!-- Studio Presets Strip -->
+    <section class="presets-bar studio-card" aria-label="One-Click Studio Presets">
+      <div class="presets-head">
+        <span class="control-hint" style="font-weight:700; color:var(--ink); letter-spacing:0.02em; text-transform:uppercase; font-family:var(--font-mono); font-size:0.68rem;">Studio Presets</span>
+        <div id="presets-row" class="pills-row">
+          <button type="button" class="pill-btn preset-pill active" data-preset="default">Default</button>
+          <button type="button" class="pill-btn preset-pill" data-preset="midnight">Midnight Slowed + Reverb</button>
+          <button type="button" class="pill-btn preset-pill" data-preset="vocal">Crystal Vocal Boost</button>
+          <button type="button" class="pill-btn preset-pill" data-preset="carsub">Velvet Car Sub</button>
+          <button type="button" class="pill-btn preset-pill" data-preset="restore">Fix Harsh / Distorted</button>
+          <button type="button" class="pill-btn preset-pill" data-preset="acapella">Pure Acapella</button>
+          <button type="button" class="pill-btn preset-pill" data-preset="instrumental">Pure Instrumental</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Studio Controls -->
     <section class="controls-grid">
       <!-- 1. Speed -->
       <div class="control-card">
         <div class="control-head">
           <label for="slider-speed" class="control-label">Speed</label>
-          <span id="val-speed" class="control-value">1.20x</span>
+          <span id="val-speed" class="control-value">1.00x</span>
         </div>
-        <input id="slider-speed" type="range" min="0.50" max="2.00" step="0.01" value="1.20" class="studio-slider" />
+        <input id="slider-speed" type="range" min="0.50" max="2.00" step="0.01" value="1.00" class="studio-slider" />
         <div class="slider-scale">
           <span class="scale-tick edge-start" style="--p: 0;" data-target="speed" data-value="0.50">0.50x</span>
           <span class="scale-tick" style="--p: 0.333333;" data-target="speed" data-value="1.00">1.00x</span>
@@ -216,22 +318,61 @@
         </div>
         <div class="pills-row">
           <button type="button" class="pill-btn speed-pill" data-speed="0.80">0.80x</button>
-          <button type="button" class="pill-btn speed-pill" data-speed="1.00">1x</button>
-          <button type="button" class="pill-btn speed-pill active" data-speed="1.20">1.20x</button>
+          <button type="button" class="pill-btn speed-pill active" data-speed="1.00">1x</button>
+          <button type="button" class="pill-btn speed-pill" data-speed="1.20">1.20x</button>
         </div>
       </div>
 
-      <!-- 2. Reverb -->
+      <!-- 2. Flagship Hybrid Spatial Reverb -->
       <div class="control-card">
         <div class="control-head">
-          <label for="slider-reverb" class="control-label">Reverb</label>
+          <div class="control-title-wrap">
+            <label for="slider-reverb" class="control-label">Reverb</label>
+            <div class="mode-pills" role="group" aria-label="Reverb Routing Mode">
+              <button id="reverb-mode-combined" type="button" class="pill-btn reverb-mode-pill active" data-mode="combined" style="padding:3px 9px; font-size:11px;">Combined</button>
+              <button id="reverb-mode-split" type="button" class="pill-btn reverb-mode-pill" data-mode="split" style="padding:3px 9px; font-size:11px;">Split</button>
+            </div>
+          </div>
           <span id="val-reverb" class="control-value">0%</span>
         </div>
-        <input id="slider-reverb" type="range" min="0" max="100" step="1" value="0" class="studio-slider" />
-        <div class="slider-scale">
-          <span class="scale-tick edge-start" style="--p: 0;" data-target="reverb" data-value="0">0%</span>
-          <span class="scale-tick" style="--p: 0.5;" data-target="reverb" data-value="50">50%</span>
-          <span class="scale-tick edge-end" style="--p: 1;" data-target="reverb" data-value="100">100%</span>
+
+        <div id="reverb-combined-wrap" style="display:flex; flex-direction:column; gap:10px;">
+          <input id="slider-reverb" type="range" min="0" max="100" step="1" value="0" class="studio-slider" />
+          <div class="slider-scale">
+            <span class="scale-tick edge-start" style="--p: 0;" data-target="reverb" data-value="0">0%</span>
+            <span class="scale-tick" style="--p: 0.5;" data-target="reverb" data-value="50">50%</span>
+            <span class="scale-tick edge-end" style="--p: 1;" data-target="reverb" data-value="100">100%</span>
+          </div>
+        </div>
+
+        <div id="reverb-split-wrap" class="reverb-split-wrap" hidden>
+          <div id="reverb-split-notice" class="control-hint" hidden style="color:var(--blue);">Waiting for AI stem split — applying combined until ready</div>
+          <div class="compact-slider-row">
+            <div class="compact-slider-head"><span>Vocal Reverb</span><strong id="val-reverb-vocal" class="control-value" style="font-size:0.8rem;">0%</strong></div>
+            <input id="slider-reverb-vocal" type="range" min="0" max="100" step="1" value="0" class="studio-slider" />
+          </div>
+          <div class="compact-slider-row">
+            <div class="compact-slider-head"><span>Beat Reverb</span><strong id="val-reverb-beat" class="control-value" style="font-size:0.8rem;">0%</strong></div>
+            <input id="slider-reverb-beat" type="range" min="0" max="100" step="1" value="0" class="studio-slider" />
+          </div>
+        </div>
+
+        <div class="pills-row">
+          <button type="button" class="pill-btn reverb-profile-pill" data-profile="plate">Studio Plate</button>
+          <button type="button" class="pill-btn reverb-profile-pill" data-profile="hall">Concert Hall</button>
+          <button type="button" class="pill-btn reverb-profile-pill" data-profile="room">Tight Room</button>
+          <button type="button" class="pill-btn reverb-profile-pill active" data-profile="lofi">Warm Lo-Fi</button>
+        </div>
+
+        <div class="reverb-fine-grid">
+          <div class="compact-slider-row">
+            <div class="compact-slider-head"><span>Pre-Delay</span><strong id="val-predelay" class="mono-val">26 ms</strong></div>
+            <input id="slider-predelay" type="range" min="0" max="80" step="1" value="26" class="studio-slider" />
+          </div>
+          <div class="compact-slider-row">
+            <div class="compact-slider-head"><span>Sidechain Duck</span><strong id="val-ducking" class="mono-val">35%</strong></div>
+            <input id="slider-ducking" type="range" min="0" max="100" step="1" value="35" class="studio-slider" />
+          </div>
         </div>
       </div>
 
@@ -277,6 +418,14 @@
           <label class="pitch-toggle" aria-label="Toggle Auto-Loudness Compensation">
             <input id="toggle-loudness" type="checkbox" />
             <span id="val-loudness" class="toggle-status">OFF</span>
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+        <div class="control-subrow">
+          <span class="control-hint">Sub-Bass Mono Maker (&lt; 110 Hz LR4)</span>
+          <label class="pitch-toggle" aria-label="Toggle Sub-Bass Mono Maker">
+            <input id="toggle-sub-mono" type="checkbox" />
+            <span id="val-sub-mono" class="toggle-status">OFF</span>
             <span class="toggle-track"><span class="toggle-thumb"></span></span>
           </label>
         </div>
@@ -370,40 +519,40 @@
 
       <div class="chain-grid">
         <div class="chain-node">
-          <div class="chain-step">Stage 01</div>
-          <div class="chain-title">Neural Stem Split</div>
-          <div class="chain-sub">Upload-time UVR MDX-Net ONNX (WebGPU/WASM, locally cached) + lossless residual Beat = Mix &minus; Vocal</div>
+          <div class="chain-step">Stage 00 &middot; 01</div>
+          <div class="chain-title">Restore &amp; Neural Stems</div>
+          <div class="chain-sub">Cubic Hermite peak De-Clipper, -6 dB headroom &amp; UVR MDX-Net AI stems (Beat = Mix &minus; Vocal)</div>
         </div>
         <div class="chain-node">
           <div class="chain-step">Stage 02</div>
-          <div class="chain-title">Phase-Locked Stretch</div>
-          <div class="chain-sub">Sample-locked Beat/Vocal mixing inside 2048-pt Laroche-Dolson STFT (8&times; Hann overlap)</div>
+          <div class="chain-title">Dual-Bus Stretch &amp; Pitch</div>
+          <div class="chain-sub">Sample-locked Beat/Vocal/Dry Reference buses via 2048-pt Laroche-Dolson STFT (8&times; overlap)</div>
         </div>
         <div class="chain-node">
           <div class="chain-step">Stage 03</div>
-          <div class="chain-title">Velvet Sub-Bass</div>
-          <div class="chain-sub">Parallel dual 95 Hz LPF, 25&ndash;45 Hz sub-octave synth, &minus;24 dB punch comp, 260 Hz mud cut &amp; LR4 airy bloom</div>
+          <div class="chain-title">Velvet Sub &amp; Mono Maker</div>
+          <div class="chain-sub">Dual 95 Hz LPF, 25&ndash;45 Hz sub-octave synth, 260 Hz mud cut &amp; LR4 Side-only &lt;110 Hz Mono Maker</div>
         </div>
         <div class="chain-node">
           <div class="chain-step">Stage 04</div>
-          <div class="chain-title">Dattorro 3D Reverb</div>
-          <div class="chain-sub">Stereo figure-8 spatial tank &middot; 26 ms pre-delay, 175 Hz HPF &amp; warm damping</div>
+          <div class="chain-title">Hybrid Spatial Reverb</div>
+          <div class="chain-sub">Combined or Split Beat/Vocal Dattorro tank &middot; 4 space profiles, 0&ndash;80 ms pre-delay, wet mud cut &amp; sidechain ducking</div>
         </div>
         <div class="chain-node">
           <div class="chain-step">Stage 05</div>
           <div class="chain-title">HF Smoothness</div>
-          <div class="chain-sub">3-band RMS dynamic de-harshing at 3.4 kHz, 6.8 kHz &amp; 10.5 kHz with reverb-aware gating</div>
+          <div class="chain-sub">Post-reverb 3-band RMS de-harshing at 3.4 kHz, 6.8 kHz &amp; 10.5 kHz with reverb-aware gating</div>
         </div>
         <div class="chain-node">
           <div class="chain-step">Stage 06</div>
-          <div class="chain-title">True-Peak Protection</div>
-          <div class="chain-sub">20:1 master compressor (&minus;1.5 dB) + 5 ms 4&times; inter-sample lookahead limiter &amp; 0.95 ceiling gain</div>
+          <div class="chain-title">2x Oversampled Mastering</div>
+          <div class="chain-sub">Soft bus guard, 20:1 comp, 2x oversampled 5 ms TP limiter, BS.1770-4 LUFS &amp; matched A/B</div>
         </div>
       </div>
 
       <div class="chain-foot">
         <span class="chain-foot-label">Export Parity</span>
-        <span>Offline <strong>Studio WAV</strong> rendering runs the exact same 6-stage DSP chain sample-for-sample with latency alignment and <strong>16-bit TPDF dither</strong>.</span>
+        <span>Offline <strong>24-bit / 16-bit TPDF WAV &amp; 320k MP3</strong> rendering runs the exact same DSP chain sample-for-sample with stem bounces and <strong>2-pass BS.1770-4 LUFS normalization</strong>.</span>
       </div>
     </section>
 
@@ -421,7 +570,7 @@
         <dl class="spec-list">
           <div class="spec-row">
             <dt class="spec-key">Neural Stem Engine</dt>
-            <dd class="spec-val">MDX-Net ONNX &middot; 7680-pt STFT &middot; 50% OLA</dd>
+            <dd class="spec-val">MDX-Net ONNX &middot; 7680-pt STFT &middot; 10% OLA</dd>
           </div>
           <div class="spec-row">
             <dt class="spec-key">Stretch &amp; Pitch Core</dt>
@@ -440,12 +589,20 @@
             <dd class="spec-val">3.4 kHz &middot; 6.8 kHz &middot; 10.5 kHz Air Shelf</dd>
           </div>
           <div class="spec-row">
-            <dt class="spec-key">Master Protection</dt>
-            <dd class="spec-val">20:1 @ &minus;1.5 dB + 5 ms TP Limiter &middot; 0.95</dd>
+            <dt class="spec-key">Input &amp; Sub-Mono</dt>
+            <dd class="spec-val">Cubic Hermite De-Clipper &middot; Side LR4 &lt; 110 Hz</dd>
           </div>
           <div class="spec-row">
-            <dt class="spec-key">WAV Output Format</dt>
-            <dd class="spec-val">16-bit Stereo PCM + TPDF &middot; Local Only</dd>
+            <dt class="spec-key">Spatial Reverb Tank</dt>
+            <dd class="spec-val">Split Beat/Vocal &middot; 4 Profiles &middot; Ducking &middot; 0&ndash;80 ms</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-key">Master Protection</dt>
+            <dd class="spec-val">2x Oversampled 5 ms TP Limiter &middot; BS.1770-4 LUFS</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-key">Export Formats</dt>
+            <dd class="spec-val">24-bit / 16-bit TPDF WAV &middot; 320k MP3 &middot; Stems &middot; LUFS</dd>
           </div>
         </dl>
       </div>
@@ -461,8 +618,8 @@
 
         <ul class="guide-list">
           <li class="guide-item">
-            <span class="guide-kicker">Transport &amp; Scrubbing</span>
-            <p>Click or drag across the waveform to audition any section instantly. Press <kbd class="kbd-chip">Space</kbd> to play/pause or use <strong>-5s / +5s</strong> for tight cue checks.</p>
+            <span class="guide-kicker">Transport, A/B Compare &amp; Scrubbing</span>
+            <p>Click or drag across the waveform to audition any section instantly. Press <kbd class="kbd-chip">Space</kbd> to play/pause, <kbd class="kbd-chip">B</kbd> for loudness-matched A/B Compare, or use <strong>-5s / +5s</strong> for tight cue checks.</p>
           </li>
           <li class="guide-item">
             <span class="guide-kicker">Velvet Sub-Bass &amp; Auto-Loudness</span>
